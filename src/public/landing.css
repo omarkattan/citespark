@@ -88,6 +88,9 @@ nav {
   border-bottom: 1px solid var(--line-2);
 }
 .nav-in { display: flex; align-items: center; gap: 28px; padding: 15px 24px; max-width: 1080px; margin: 0 auto; }
+.nav-in .logo { flex: none; }
+.nav-in .logo-text { font-size: clamp(32px, 4vw, 40px); }
+.nav-in .logo svg { width: clamp(36px, 4.4vw, 44px); height: auto; }
 .nav-in .spacer { flex: 1; }
 .nav-link {
   font-family: var(--mono);
