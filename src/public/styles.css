@@ -75,10 +75,10 @@ a { color: var(--you); }
 }
 
 .wordmark { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
-.wordmark svg { display: block; flex: none; }
+.wordmark svg { display: block; flex: none; width: clamp(36px, 4.4vw, 44px); height: auto; }
 .wordmark-text {
   font-family: var(--display);
-  font-size: 23px;
+  font-size: clamp(32px, 4vw, 40px);
   line-height: 1;
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -1193,7 +1193,6 @@ select { appearance: auto; }
   .figures { grid-template-columns: 1fr; }
   h1 { font-size: 26px; }
   .panel { padding: 16px 14px; }
-  .wordmark-text { font-size: 20px; }
 }
 
 .ghost.danger { color: var(--alert); border-color: var(--line); }
