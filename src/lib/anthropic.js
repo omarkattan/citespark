@@ -1,7 +1,11 @@
 import 'dotenv/config';
 
 const KEY = process.env.ANTHROPIC_API_KEY;
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5';
+const configuredModel = process.env.ANTHROPIC_MODEL?.trim();
+const retiredSonnet = new Set(['claude-sonnet-4-5', 'claude-sonnet-4-5-20250929']);
+const MODEL = configuredModel && !retiredSonnet.has(configuredModel)
+  ? configuredModel
+  : 'claude-sonnet-4-6';
 
 export const hasAnthropic = Boolean(KEY);
 
