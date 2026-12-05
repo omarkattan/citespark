@@ -1,3 +1,4 @@
+import {mountResearch} from './research/routes.js';
 import {reviewedEntityNames} from './lib/entity-names.js';
 import {measurementRows,measurementStatus,projectMeasurementState} from './lib/measurement-state.js';
 import {projectForSample, configuredRunScope, runScopeProblem} from './lib/run-scope.js';
@@ -3355,6 +3356,8 @@ app.get('/api/assigned/:email/link', requireAuth, wrap(async (req, res) => {
 }));
 
 /* ---------------- admin ---------------- */
+
+mountResearch(app,{many,one,requireAdmin,wrap});
 
 app.get('/admin', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');

@@ -12,6 +12,8 @@ const sql = fs.readFileSync(path.join(__dirname, '..', 'src', 'db', 'schema.sql'
 try {
   await applySchema(pool,sql,{upgrades:schemaUpgrades});
 
+  await pool.query(fs.readFileSync(new URL('../src/research/schema.sql', import.meta.url), 'utf8'));
+
   // An optional one-time operator grant for a verified, single-user account.
   // The database stores the grant so web and scheduled workers read the same setting.
   const grantEmail = process.env.CITED_GRANT_UNMETERED_EMAIL?.trim().toLowerCase();
