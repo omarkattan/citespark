@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GCC AI Search Visibility Index | Cited research</title><link rel="stylesheet" href="/styles.css"><style>
+body{background:var(--paper);color:var(--ink)}main{max-width:1180px;margin:auto;padding:2rem}h1,h2{font-family:var(--serif);font-weight:400}h1{font-size:clamp(2rem,4vw,3.8rem);margin:.4em 0}nav,.filters,.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}button,select,input,textarea{font:inherit;padding:.45rem;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}button{cursor:pointer}button[aria-current=true]{background:var(--ink);color:var(--paper)}section{padding:1rem 0;border-top:1px solid var(--line)}label{display:grid;font-size:.82rem;gap:.3rem}table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:.55rem;border-bottom:1px solid var(--line);vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}textarea{width:100%;min-height:12rem}article{overflow:auto}summary{cursor:pointer}small{color:var(--ink-2)}
+</style><main><a href="/admin">Administration</a> / Research<h1>GCC AI Search Visibility Index</h1><p>United Arab Emirates · Saudi Arabia · Jordan regional comparison</p><form class="filters" id="filters"></form><nav id="nav" aria-label="Research sections"></nav><section><h2 id="heading"></h2><p id="status" role="status">Loading research panel…</p><article id="view"></article></section></main>
+<script>
+const base='/admin/research/gcc',tabs=['Overview','Markets','Industries','English vs Arabic','AI Engine Comparison','Brand Visibility','Recommendation Analysis','Citation Analysis','Answer Accuracy','Measurement Confidence','Data Collection','Costs and Usage','Methodology','Reports'];
+let state,current='Overview';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+const pre=v=>'<pre>'+esc(typeof v==='string'?v:JSON.stringify(v,null,2))+'</pre>';
+const params=()=>new URLSearchParams([...new FormData($('filters'))].filter(([,v])=>v)).toString();
+async function request(path,data){
+ const r=await fetch(base+path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Research-Review':'1'},body:JSON.stringify(data)}:{});
+ if(!r.ok)throw Error((await r.text()).slice(0,320)||'Request failed');return r.status===204?null:r.json();
+}
+function table(headers,rows){return rows.length?'<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>Insufficient data for this selection.</p>';}
+const button=(act,val,label)=>'<button data-act="'+act+'" data-val="'+esc(val)+'">'+esc(label)+'</button>';
+const pct=v=>v==null?'Unknown':(v*100).toFixed(1)+'%';
+const refs=ids=>ids.map(id=>button('answer',id,'#'+id)).join(' ');
+function render(){
+ const s=state.stats,rows=state.ledger;
+ $('heading').textContent=current;
+ $('status').textContent=s.reviewed+' reviewed observations · '+rows.length+' planned or attempted cells in this selection';
+ $('nav').innerHTML=tabs.map(t=>button('tab',t,t).replace('<button','<button aria-current="'+(t===current)+'"')).join('');
+ let h='';
+ if(current==='Overview')h='<p>Panel v1 · 120 buyer intents · 240 language variants · six industries</p><p>Pilot design: 216 fresh responses across two collection periods. Paid collection is closed pending verified prices and question approvals.</p>'+table(['Observed pattern','Brand','Evidence'],s.insights.map(i=>[esc(i.type),esc(i.brand),refs(i.ids)]));
+ if(['Markets','Industries'].includes(current)){const field=current==='Markets'?'market':'industry';const keys=field==='market'?Object.keys(state.markets):[...new Set(state.panel.map(p=>p.industry))];h=table([field,'Reserved or attempted','Reviewed','Distinct reviewed intents'],keys.map(k=>{const g=rows.filter(r=>r[field]===k);return [esc(k),g.length,g.filter(r=>r.reviewed).length,new Set(g.filter(r=>r.reviewed).map(r=>r.intent)).size];}));}
+ if(['English vs Arabic','AI Engine Comparison','Measurement Confidence'].includes(current)){const axis=current==='English vs Arabic'?'lang':current==='AI Engine Comparison'?'engine':null;h=table(['Matched pair','Intent','Recommended sets agree','Source overlap','Geographic method matches','Evidence'],s.pairs.filter(p=>axis?p.axis===axis:['rep','period'].includes(p.axis)).map(p=>[esc(p.axis+' '+p.from+' / '+p.to),esc(p.intent),String(p.recommendationSetAgreement),pct(p.sourceOverlap),String(p.geographyComparable),refs(p.ids)]));}
+ if(['Brand Visibility','Recommendation Analysis'].includes(current)){h=table(['Brand / stratum','Mention','Recommended','Top five','First','MRR','Roster voice','Evidence'],s.metrics.map(m=>[esc([m.brand,...m.stratum.slice(0,7)].join(' · ')),pct(m.mentions.mean)+' (n='+m.mentions.n+')',pct(m.recommendations.mean)+' (n='+m.recommendations.n+')',pct(m.topFive.mean)+' (n='+m.topFive.n+')',pct(m.first.mean)+' (n='+m.first.n+')',m.mrr.mean?.toFixed(2)??'Unknown',m.voice.numerator+'/'+m.voice.denominator,refs(m.ids)]));}
+ if(current==='Citation Analysis')h=table(['Source','Provider URL','Category','Evidence'],s.citations.map(c=>[esc(c.domain),esc(c.original),esc(c.category),refs([c.id])]))+table(['Brand','Official link','Third-party link','Evidence'],s.ownership.map(c=>[esc(c.brand),String(c.official??'unknown'),String(c.thirdParty??'unknown'),refs([c.id])]));
+ if(current==='Answer Accuracy')h='<p>Accuracy rates await a validated bilingual review sample.</p>'+table(['Claim','Assessment','Source / capture date','Evidence'],s.claims.map(c=>[esc(c.quote),esc(c.verdict),esc([c.source,c.capturedAt].filter(Boolean).join(' · ')),refs([c.id])]));
+ if(current==='Costs and Usage')h='<p>Approved lifetime cap: USD 10.00. Known charges in selection: USD '+(rows.reduce((n,r)=>n+(r.actual||0),0)/1e6).toFixed(4)+'. Outstanding reservations: USD '+(rows.filter(r=>r.actual==null).reduce((n,r)=>n+r.ceiling,0)/1e6).toFixed(4)+'.</p>'+table(['Engine','Estimated per response','72 responses'],[['ChatGPT','$0.05586','$4.02'],['Gemini','$0.03229','$2.32'],['Perplexity','$0.00612','$0.44']]);
+ if(current==='Data Collection'){
+ h='<a href="'+base+'/export?'+esc(params())+'">Download reviewed dataset (JSON)</a>'+table(['Intent','Period / repeat','Status','Evidence'],rows.map(r=>[esc(r.intent),r.period+' / '+r.rep,esc(r.status),refs([r.id])]))+'<h3>Bilingual panel review</h3><p>Review meaning, local applicability and duplicate buying needs. Arabic approval requires a native Arabic reviewer. Each language needs a different reviewer.</p><details><summary>Potential wording duplicates ('+state.duplicates.length+')</summary>'+pre(state.duplicates)+'</details>';
+ const q=new FormData($('filters'));h+=table(['Intent','English','Modern Standard Arabic','Review'],state.panel.filter(p=>(!q.get('industry')||p.industry===q.get('industry'))&&(!q.get('intent')||p.id===q.get('intent'))).map(p=>[esc(p.id)+'<br>'+esc(p.stage),esc(p.en),'<span dir="rtl" lang="ar">'+esc(p.ar)+'</span>',['en','ar'].map(l=>{const r=state.reviews.find(r=>r.intent===p.id&&r.language===l);return esc(l.toUpperCase()+' '+(r?(r.approved?'approved':'flagged'):'pending'))+' '+button('approve',p.id+'|'+l,'Approve')+button('flag',p.id+'|'+l,'Flag');}).join('<br>')]));
+ }
+ if(current==='Methodology')h=pre(state.method);
+ if(current==='Reports')h='<h3>Draft reports</h3>'+['monthly','quarterly','annual'].map(k=>button('draft',k,'Create '+k+' draft')).join(' ')+table(['Draft','Date','Editorial review'],state.reports.map(r=>['<a href="'+base+'/reports/'+Number(r.id)+'">'+esc(r.kind)+' #'+Number(r.id)+'</a>',esc(r.created_at),esc(r.decision||'pending')+' '+button('reportReview',r.id,'Review')]))+'<h3>Private page previews</h3>'+state.pages.map(p=>'<p><a href="'+base+'/preview/'+esc(p)+'">'+esc(p)+'</a></p>').join('');
+ $('view').innerHTML=h;
+}
+async function load(){state=await request('/state?'+params());if(!$('filters').children.length){
+ const fields={market:Object.keys(state.markets),industry:[...new Set(state.panel.map(p=>p.industry))],engine:state.engines,lang:['en','ar'],intent:state.panel.map(p=>p.id)};
+ $('filters').innerHTML=Object.entries(fields).map(([k,vs])=>'<label>'+esc(k)+'<select name="'+k+'"><option value="">All</option>'+vs.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>').join('')+['from','to'].map(k=>'<label>'+k+'<input type="date" name="'+k+'"></label>').join('');
+ }render();}
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const {act,val}=b.dataset;
+ try{if(act==='tab'){current=val;render();return;}
+ if(act==='approve'||act==='flag'){const [intent,language]=val.split('|');await request('/question',{intent,language,approved:act==='approve',version:state.digest});}
+ if(act==='answer'){const a=await request('/answer/'+val);$('heading').textContent='Observation #'+val;$('view').innerHTML=pre(a)+'<label>Reviewed classifications (JSON)<textarea id="evaluation"></textarea></label>'+button('review',val,'Save review');$('evaluation').value=JSON.stringify(a.history[0]?.data||{brands:a.suggestions.map(x=>x.proposal),claims:[],sources:[]},null,2);return;}
+ if(act==='reportReview'){const d=await request('/reports/'+val);$('heading').textContent='Draft #'+val;$('view').innerHTML=pre(d)+'<label>Editorial note<textarea id="reportNote"></textarea></label>'+button('reportDecision',val+'|approved','Approve private draft')+button('reportDecision',val+'|revise','Request revision');return;}
+ if(act==='reportDecision'){const [id,decision]=val.split('|');await request('/reports/'+id+'/review',{decision,note:$('reportNote').value});}
+ if(act==='review')await request('/answer/'+val,JSON.parse($('evaluation').value));
+ if(act==='draft')await request('/reports?'+params(),{kind:val});await load();
+ }catch(err){$('status').textContent=err.message;}});
+$('filters').onchange=()=>load().catch(err=>$('status').textContent=err.message);load().catch(err=>$('status').textContent=err.message);
+</script></html>

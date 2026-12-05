@@ -1,0 +1,126 @@
+# banking
+Which banks would you suggest for my first salary account?|أي البنوك تقترح لفتح أول حساب راتب لي؟
+Where can I open a savings account for my child?|أين يمكنني فتح حساب توفير لطفلي؟
+Which providers should I consider for sending money abroad every month?|ما الجهات التي تنصحني بها لتحويل الأموال إلى الخارج كل شهر؟
+Who offers home financing for a first-time buyer?|ما الجهات التي تقدم تمويلا سكنيا لمن يشتري منزله الأول؟
+Which banks are worth considering for a freelancer's business account?|ما البنوك التي تستحق النظر لفتح حساب أعمال لمستقل؟
+Where can I find a Sharia-compliant investment account?|أين أجد حسابا استثماريا متوافقا مع الشريعة؟
+Which banks offer term deposits for small savers?|ما البنوك التي تقدم ودائع لأجل لصغار المدخرين؟
+Who offers travel cards for spending in several currencies?|ما الجهات التي تقدم بطاقات سفر للإنفاق بعملات متعددة؟
+Which banks charge less for using another bank's ATM?|أي البنوك تفرض رسوما أقل على استخدام صراف بنك آخر؟
+How do local banks compare on early mortgage repayment fees?|كيف تختلف البنوك المحلية في رسوم السداد المبكر للتمويل السكني؟
+Which remittance providers deliver cash fastest to my recipient?|أي شركات التحويل توصل المبلغ نقدا إلى المستلم بأسرع وقت؟
+Which banks offer better rewards on grocery spending?|أي البنوك تقدم مكافآت أفضل على مشتريات البقالة؟
+Which banks let two partners approve business payments together?|ما البنوك التي تتيح لشريكين اعتماد مدفوعات الشركة معا؟
+Where can I get a debit card with adjustable limits for a teenager?|أين أحصل على بطاقة خصم لمراهق بحدود إنفاق قابلة للتعديل؟
+Which banks offer an account without a minimum monthly balance?|ما البنوك التي تتيح حسابا دون حد أدنى للرصيد الشهري؟
+Who finances used cars bought from a private seller?|من يمول شراء سيارة مستعملة من بائع فرد؟
+Where can I book a branch appointment to open a joint account?|أين أحجز موعدا في فرع لفتح حساب مشترك؟
+Which bank can give me a written quote to refinance my loan?|أي بنك يمكنه إعطائي عرضا مكتوبا لإعادة تمويل قرضي؟
+How can I check whether a merchant accepts {brand} before I pay?|كيف أتحقق من قبول المتجر لبطاقات {brand} قبل الدفع؟
+Where can I report a lost {brand} card while travelling?|أين أبلغ عن فقدان بطاقة {brand} أثناء السفر؟
+# property
+Which property portals should I use to look for an apartment to rent?|ما المنصات العقارية التي تقترحها للبحث عن شقة للإيجار؟
+Which agencies would you suggest for buying a family villa?|أي الوكالات العقارية تقترح لشراء فيلا عائلية؟
+Who can help me find a furnished home for a three-month stay?|من يساعدني في العثور على منزل مفروش لإقامة مدتها ثلاثة أشهر؟
+Which companies manage rental properties for owners living abroad?|ما الشركات التي تدير العقارات المؤجرة للملاك المقيمين في الخارج؟
+Who inspects apartments before handover?|من يفحص الشقق قبل الاستلام؟
+Where can I find a licensed property valuer?|أين أجد مقيما عقاريا مرخصا؟
+Who can help me lease a small office?|من يساعدني في استئجار مكتب صغير؟
+Where should I look for new homes sold directly by developers?|أين أبحث عن منازل جديدة يبيعها المطورون مباشرة؟
+Which agencies are most transparent about tenant fees?|أي الوكالات أوضح في بيان الرسوم التي يدفعها المستأجر؟
+Which listing sites make it easiest to compare service charges?|أي مواقع العقارات تسهل مقارنة رسوم الخدمات؟
+Which property managers give owners the clearest maintenance reports?|أي شركات إدارة العقارات تقدم للملاك أوضح تقارير الصيانة؟
+Which developers offer the most flexible instalments after handover?|أي المطورين يقدمون أقساطا أكثر مرونة بعد الاستلام؟
+Which agencies handle wheelchair-accessible rentals?|ما الوكالات التي توفر عقارات للإيجار تناسب مستخدمي الكراسي المتحركة؟
+Who helps tenants find homes where pets are explicitly allowed?|من يساعد المستأجرين في العثور على منازل تسمح بالحيوانات الأليفة صراحة؟
+Where can I search for warehouses with loading bays?|أين أبحث عن مستودعات مجهزة بأرصفة تحميل؟
+Who advises foreign residents on where they are eligible to buy?|من يرشد المقيمين الأجانب إلى المناطق التي يحق لهم الشراء فيها؟
+Which agent can arrange a live video viewing before I relocate?|أي وسيط يمكنه ترتيب معاينة مباشرة بالفيديو قبل انتقالي؟
+Where can I request a quote for a structural survey before buying?|أين أطلب عرض سعر لفحص إنشائي قبل الشراء؟
+How can I check whether a listing on {brand} is still available?|كيف أعرف إن كان العقار المعلن عنه في {brand} ما زال متاحا؟
+How do I contact an agent about a viewing through {brand}?|كيف أتواصل مع وسيط لترتيب معاينة عبر {brand}؟
+# retail
+Which online stores would you suggest for buying a sofa?|ما المتاجر الإلكترونية التي تقترحها لشراء أريكة؟
+Where should I buy a laptop with a local warranty?|من أين أشتري حاسوبا محمولا بضمان محلي؟
+Which shops sell school uniforms online?|ما المتاجر التي تبيع الزي المدرسي عبر الإنترنت؟
+Where can I order fresh groceries for delivery?|من أين أطلب بقالة طازجة للتوصيل؟
+Which shops are worth visiting for running shoes?|ما المتاجر التي تستحق الزيارة لشراء أحذية الجري؟
+Where can I buy refurbished smartphones?|أين أشتري هواتف ذكية مجددة؟
+Which retailers carry baby car seats?|ما المتاجر التي تبيع مقاعد سيارات للأطفال؟
+Where can I order an Arabic novel online?|من أين أطلب رواية عربية عبر الإنترنت؟
+Which appliance stores offer better installation terms for washing machines?|أي متاجر الأجهزة تقدم شروطا أفضل لتركيب الغسالات؟
+Which clothing stores make online returns easiest?|أي متاجر الملابس تسهل إرجاع الطلبات الإلكترونية؟
+Which beauty retailers have the clearest product authenticity guarantees?|أي متاجر مستحضرات التجميل تقدم أوضح ضمانات لأصالة المنتجات؟
+Which furniture stores offer the longest mattress trial?|أي متاجر الأثاث تقدم أطول فترة لتجربة المرتبة؟
+Who delivers a refrigerator upstairs and removes the old one?|من يوصل ثلاجة إلى طابق علوي ويأخذ القديمة؟
+Where can I buy prescription glasses with virtual try-on?|أين أشتري نظارات طبية مع إمكانية تجربتها افتراضيا؟
+Which electronics stores let me pay cash on delivery?|ما متاجر الإلكترونيات التي تقبل الدفع نقدا عند الاستلام؟
+Which stores sell office chairs with replaceable parts?|ما المتاجر التي تبيع كراسي مكتبية بقطع قابلة للاستبدال؟
+Where can I reserve a game console for pickup today?|أين أحجز جهاز ألعاب لاستلامه اليوم؟
+Who can deliver a gift with a handwritten card tomorrow?|من يوصل هدية غدا مع بطاقة مكتوبة بخط اليد؟
+How can I check stock at my nearest {brand} store?|كيف أتحقق من توفر منتج في أقرب فرع من {brand}؟
+Can I exchange a {brand} purchase without the paper receipt?|هل يمكنني استبدال مشترياتي من {brand} دون الإيصال الورقي؟
+# healthcare
+Which clinics would you suggest for a routine eye exam?|أي العيادات تقترح لإجراء فحص دوري للعين؟
+Where can I find a family doctor for regular checkups?|أين أجد طبيب أسرة للفحوصات الدورية؟
+Which centres offer physiotherapy after a sports injury?|ما المراكز التي تقدم علاجا طبيعيا بعد إصابة رياضية؟
+Where can I book a child's first dental visit?|أين أحجز أول زيارة لطفلي إلى طبيب الأسنان؟
+Which providers offer hearing assessments for adults?|ما الجهات التي تقدم فحوصات السمع للبالغين؟
+Where can I find a registered dietitian?|أين أجد اختصاصي تغذية مرخصا؟
+Which hospitals offer maternity tours for expecting parents?|ما المستشفيات التي تنظم جولات في قسم الولادة للوالدين المنتظرين؟
+Which pharmacies deliver prescription refills?|ما الصيدليات التي توصل الأدوية عند تجديد الوصفة؟
+Which labs publish the clearest prices for routine blood tests?|أي المختبرات تنشر أسعارا أوضح لتحاليل الدم الروتينية؟
+Which dental clinics give itemised estimates for braces?|أي عيادات الأسنان تقدم تقديرات مفصلة لتكلفة التقويم؟
+Which hospitals make it easiest to compare maternity package inclusions?|أي المستشفيات تسهل مقارنة الخدمات المشمولة في باقات الولادة؟
+Which telehealth providers offer shorter waits for a routine consultation?|أي مقدمي الرعاية عن بعد يوفرون مواعيد أقرب للاستشارة الروتينية؟
+Which clinics offer evening appointments with an Arabic-speaking therapist?|ما العيادات التي تقدم مواعيد مسائية مع معالج نفسي يتحدث العربية؟
+Who offers home blood collection for someone with limited mobility?|من يقدم سحب عينات الدم منزليا لمن يصعب عليه التنقل؟
+Which clinics provide sign-language interpretation at appointments?|ما العيادات التي توفر ترجمة بلغة الإشارة أثناء المواعيد؟
+Where can I get a second opinion with my imaging files reviewed remotely?|أين أحصل على رأي طبي ثان مع مراجعة صور الأشعة عن بعد؟
+Where can I book a travel vaccination consultation this week?|أين أحجز استشارة بشأن لقاحات السفر هذا الأسبوع؟
+Which imaging centre can confirm insurance approval before my MRI appointment?|أي مركز أشعة يمكنه تأكيد موافقة التأمين قبل موعد الرنين المغناطيسي؟
+How do I check a doctor's appointment times on {brand}?|كيف أتحقق من مواعيد طبيب على {brand}؟
+How can I arrange an online consultation through {brand}?|كيف أرتب استشارة عبر الإنترنت من خلال {brand}؟
+# travel
+Which hotels would you suggest for a family holiday?|ما الفنادق التي تقترحها لعطلة عائلية؟
+Which agencies arrange guided heritage tours?|ما الوكالات التي تنظم جولات تراثية مع مرشد؟
+Where should I look for a weekend wellness retreat?|أين أبحث عن إقامة للاسترخاء خلال عطلة نهاية الأسبوع؟
+Who offers airport transfers for a group?|من يوفر خدمة نقل من المطار لمجموعة؟
+Which operators offer guided hiking trips?|ما الشركات التي تنظم رحلات مشي مع مرشد؟
+Where can I book a cooking experience with a local host?|أين أحجز تجربة طهي مع مضيف محلي؟
+Which companies rent cars to visiting tourists?|ما الشركات التي تؤجر السيارات للسياح الزائرين؟
+Which hotels would suit a business trip with client meetings?|ما الفنادق المناسبة لرحلة عمل تتضمن اجتماعات مع العملاء؟
+Which booking sites have the clearest hotel cancellation terms?|أي مواقع الحجز توضح شروط إلغاء الفنادق بشكل أفضل؟
+Which tour operators offer smaller groups for city sightseeing?|أي منظمي الجولات يوفرون مجموعات أصغر لزيارة معالم المدينة؟
+Which airlines offer better baggage allowances for economy tickets departing here?|أي شركات الطيران تمنح وزنا أفضل للأمتعة على تذاكر الدرجة السياحية المغادرة من هنا؟
+Which resorts include more children's activities in the room price?|أي المنتجعات يشمل سعر الغرفة فيها أنشطة أكثر للأطفال؟
+Which hotels guarantee connecting rooms for families?|ما الفنادق التي تضمن غرفا متصلة للعائلات؟
+Who offers wheelchair-accessible sightseeing transport?|من يوفر وسائل نقل للرحلات السياحية تناسب مستخدمي الكراسي المتحركة؟
+Which hotels accept a late checkout after an overnight flight?|ما الفنادق التي تسمح بتسجيل مغادرة متأخر بعد رحلة جوية ليلية؟
+Which guides can lead a private tour in Arabic and English?|من المرشدون الذين يقدمون جولة خاصة بالعربية والإنجليزية؟
+Where can I book a day room between flights?|أين أحجز غرفة نهارية بين رحلتين جويتين؟
+Who can confirm a child seat before I book an airport pickup?|من يؤكد توفر مقعد طفل قبل حجز خدمة الاستقبال في المطار؟
+How do I request a date change for a reservation on {brand}?|كيف أطلب تغيير تاريخ حجز أجريته عبر {brand}؟
+How do I find hotels with free cancellation on {brand}?|كيف أجد فنادق تتيح الإلغاء المجاني على {brand}؟
+# professional
+Which accounting firms would you suggest for a small business?|أي مكاتب المحاسبة تقترح لشركة صغيرة؟
+Where can I find a lawyer to review a commercial lease?|أين أجد محاميا لمراجعة عقد إيجار تجاري؟
+Who offers certified translation of academic documents?|من يقدم ترجمة معتمدة للوثائق الأكاديمية؟
+Which agencies help local shops build an online store?|ما الوكالات التي تساعد المتاجر المحلية في إنشاء متجر إلكتروني؟
+Who provides payroll services for a small team?|من يقدم خدمات إدارة الرواتب لفريق صغير؟
+Where can I find a recruiter for engineering roles?|أين أجد شركة توظيف متخصصة في الوظائف الهندسية؟
+Which firms advise family businesses on succession planning?|ما الشركات التي تقدم المشورة للأعمال العائلية بشأن تخطيط التعاقب الإداري؟
+Who can design a brand identity for a new restaurant?|من يصمم هوية تجارية لمطعم جديد؟
+Which bookkeeping providers have the clearest monthly packages?|أي مقدمي خدمات مسك الدفاتر يقدمون أوضح الباقات الشهرية؟
+Which law firms offer fixed fees for reviewing employment contracts?|أي مكاتب المحاماة تقدم رسوما ثابتة لمراجعة عقود العمل؟
+Which research agencies offer better coverage of Arabic-speaking consumers?|أي وكالات أبحاث السوق توفر تغطية أفضل للمستهلكين الناطقين بالعربية؟
+Which PR agencies have more experience with hospitality launches?|أي وكالات العلاقات العامة لديها خبرة أكبر في إطلاق مشاريع الضيافة؟
+Which consultants can train my sales team in Arabic?|ما الجهات الاستشارية التي تدرب فريق المبيعات لدي باللغة العربية؟
+Who can audit the accessibility of a bilingual website?|من يدقق سهولة استخدام موقع ثنائي اللغة للأشخاص ذوي الإعاقة؟
+Which firms help small exporters prepare customs paperwork?|ما الشركات التي تساعد المصدرين الصغار في إعداد المستندات الجمركية؟
+Who can interpret a business negotiation in person?|من يقدم ترجمة شفوية حضورية لمفاوضات تجارية؟
+Where can I request a quote for registering a trademark?|أين أطلب عرض سعر لتسجيل علامة تجارية؟
+Who can prepare tender documents before a submission deadline?|من يستطيع إعداد وثائق عطاء قبل الموعد النهائي للتقديم؟
+How can I find a local tax adviser through {brand}?|كيف أجد مستشارا ضريبيا محليا من خلال {brand}؟
+How do I request an audit proposal from {brand}?|كيف أطلب عرضا لخدمات التدقيق من {brand}؟
