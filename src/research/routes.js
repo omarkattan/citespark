@@ -3,7 +3,7 @@ import {digest,panel,engines,markets,duplicateCandidates,schedule} from './instr
 import {proposeClass,suggested,sources,summarize,validateReview} from './evaluate.js';
 import {preview} from './preview.js';
 import {fileURLToPath} from 'node:url';
-import {signals} from './insights.js';
+import {signals,researchQuestions} from './insights.js';
 import {comparisons,sourceFrequency} from './comparisons.js';
 import {draft,pages} from './reports.js';
 
@@ -32,7 +32,7 @@ export function mountResearch(app,{many,one,requireAdmin,wrap}){
   const reviews=await many('SELECT DISTINCT ON(intent,language) intent,language,approved,reviewer FROM gcc_research.panel_reviews WHERE digest=$1 ORDER BY intent,language,id DESC',[digest]);
   const reports=await many('SELECT d.id,d.kind,d.created_at,(SELECT decision FROM gcc_research.report_reviews WHERE report=d.id ORDER BY id DESC LIMIT 1) AS decision FROM gcc_research.reports d ORDER BY d.id DESC');
   const stats=summarize(rows),cross=comparisons(rows);
-  stats.insights.push(...signals(rows,cross.pairs));
+  stats.insights.push(...signals(rows,cross.pairs),...researchQuestions(stats,rows,cross.pairs));
   res.json({digest,panel,engines,markets,reviews,reports,pages,method,duplicates:duplicateCandidates(panel),plan:schedule().length,stats:{...stats,...cross,sourceFrequency:sourceFrequency(rows)},ledger:rows.map(({evidence,review,...r})=>({...r,reviewed:!!review}))});
  }));
  app.post(base+'/question',safePost,wrap(async(req,res)=>{
