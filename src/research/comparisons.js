@@ -28,3 +28,15 @@ export function comparisons(rows){
  }
  return {pairs,ownership};
 }
+
+export function sourceFrequency(rows){
+ const valid=rows.filter(r=>r.review&&r.status==='answered'),seen=new Map();
+ for(const r of valid){
+  for(const domain of new Set(sources(r.evidence).filter(s=>!s.unresolved).map(s=>s.domain))){
+   const key=JSON.stringify([r.market,r.industry,r.engine,r.lang,domain]);
+   if(!seen.has(key))seen.set(key,{domain,market:r.market,industry:r.industry,engine:r.engine,lang:r.lang,ids:[],intents:new Set(),periods:new Set()});
+   const cell=seen.get(key);cell.ids.push(r.id);cell.intents.add(r.intent);cell.periods.add(r.period);
+  }
+ }
+ return [...seen.values()].map(s=>({...s,intents:s.intents.size,periods:s.periods.size,n:s.ids.length}));
+}

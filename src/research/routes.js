@@ -4,7 +4,7 @@ import {proposeClass,suggested,sources,summarize,validateReview} from './evaluat
 import {preview} from './preview.js';
 import {fileURLToPath} from 'node:url';
 import {signals} from './insights.js';
-import {comparisons} from './comparisons.js';
+import {comparisons,sourceFrequency} from './comparisons.js';
 import {draft,pages} from './reports.js';
 
 const base='/admin/research/gcc';
@@ -33,7 +33,7 @@ export function mountResearch(app,{many,one,requireAdmin,wrap}){
   const reports=await many('SELECT d.id,d.kind,d.created_at,(SELECT decision FROM gcc_research.report_reviews WHERE report=d.id ORDER BY id DESC LIMIT 1) AS decision FROM gcc_research.reports d ORDER BY d.id DESC');
   const stats=summarize(rows),cross=comparisons(rows);
   stats.insights.push(...signals(rows,cross.pairs));
-  res.json({digest,panel,engines,markets,reviews,reports,pages,method,duplicates:duplicateCandidates(panel),plan:schedule().length,stats:{...stats,...cross},ledger:rows.map(({evidence,review,...r})=>({...r,reviewed:!!review}))});
+  res.json({digest,panel,engines,markets,reviews,reports,pages,method,duplicates:duplicateCandidates(panel),plan:schedule().length,stats:{...stats,...cross,sourceFrequency:sourceFrequency(rows)},ledger:rows.map(({evidence,review,...r})=>({...r,reviewed:!!review}))});
  }));
  app.post(base+'/question',safePost,wrap(async(req,res)=>{
   const {intent,language,approved,version}=req.body;
@@ -56,7 +56,7 @@ export function mountResearch(app,{many,one,requireAdmin,wrap}){
  app.get(base+'/export',wrap(async(req,res)=>{
   const rows=await records(req.query);
   // Fixed output allowlist. Raw provider envelopes, accounts, quotations and freeform human text stay private.
-  res.attachment('gcc-index-v1.json').json({version:digest,rows:rows.filter(r=>r.review).map(r=>({id:r.id,version:r.digest,intent:r.intent,market:r.market,lang:r.lang,engine:r.engine,model:r.model,period:r.period,rep:r.rep,collected:r.collected_at,brands:r.review.brands.map(({key,label,rank})=>({key,label,rank})),sources:sources(r.evidence).map(s=>s.domain),claims:r.review.claims.map(c=>c.verdict)}))});
+  res.attachment('gcc-index-v1.json').json({version:digest,instrument:panel,coverage:rows.map(r=>({id:r.id,intent:r.intent,period:r.period,rep:r.rep,market:r.market,engine:r.engine,lang:r.lang,status:r.status,reviewed:!!r.review})),rows:rows.filter(r=>r.review).map(r=>({id:r.id,version:r.digest,intent:r.intent,market:r.market,lang:r.lang,engine:r.engine,model:r.model,period:r.period,rep:r.rep,collected:r.collected_at,brands:r.review.brands.map(({key,label,rank})=>({key,label,rank})),method:'llm-api',geographicMethod:r.engine==='gemini'?'prompt-only':'search-country-hint',stage:r.stage,industry:r.industry,branded:r.branded,roster:r.roster,citationAvailability:r.evidence?.citationCollection??'unavailable',sources:sources(r.evidence).map(s=>({domain:s.domain,url:s.url.split('?')[0],unresolved:s.unresolved,start:s.start,end:s.end,category:r.review.sources.find(c=>c.original===s.original)?.category??'unclassified'})),claims:r.review.claims.map(c=>c.verdict)}))});
  }));
  app.post(base+'/reports',safePost,wrap(async(req,res)=>{
   const rows=await records(req.query),stats={...summarize(rows),...comparisons(rows)},doc=draft(req.body.kind,stats,req.query);

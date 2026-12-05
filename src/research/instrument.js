@@ -1,3 +1,4 @@
+import {semanticText} from './semantic.js';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
@@ -24,7 +25,7 @@ export function schedule(){
 // Flag similar vocabulary for editorial adjudication. Exact human meaning still needs review.
 export function duplicateCandidates(rows){
  const stop=new Set('which where can i a the who for to me my with are an in offer ما من أين التي في على عن'.split(' '));
- const tokens=s=>new Set(s.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]+/gu)?.filter(t=>!stop.has(t)));
+ const tokens=s=>new Set(semanticText(s).match(/[\p{L}\p{N}]+/gu)?.filter(t=>!stop.has(t)));
  const out=[];
  for(const [i,p] of rows.entries())for(const q of rows.slice(i+1)){
    if(['en','ar'].some(l=>{const a=tokens(p[l]),b=tokens(q[l]);return [...a].filter(v=>b.has(v)).length/new Set([...a,...b]).size>=0.55;}))out.push([p.id,q.id]);

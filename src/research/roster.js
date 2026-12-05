@@ -8,7 +8,8 @@ const records={
  professional:[['PwC','بي دبليو سي','pwc.com'],['PwC','بي دبليو سي','pwc.com'],['PwC','بي دبليو سي','pwc.com']]
 };
 const additional={banking:[['ADCB','بنك أبوظبي التجاري','adcb.com'],['Saudi National Bank','البنك الأهلي السعودي','alahli.com'],['Bank al Etihad','بنك الاتحاد','bankaletihad.com']],property:[['Property Finder','بروبرتي فايندر','propertyfinder.ae'],['Bayut Saudi','بيوت السعودية','bayut.sa'],['Bayut Jordan','بيوت الأردن','bayut.jo']],retail:[['Home Centre','هوم سنتر','homecentre.com'],['Home Centre','هوم سنتر','homecentre.com'],['SmartBuy','سمارت باي','smartbuy-me.com']],healthcare:[['Aster','أستر','asterhospitals.ae'],['Mouwasat','المواساة','mouwasat.com'],['Abdali Hospital','مستشفى العبدلي','abdalihospital.com']],travel:[['Hilton','هيلتون','hilton.com'],['Marriott','ماريوت','marriott.com'],['Hilton','هيلتون','hilton.com']],professional:Array(3).fill(['Deloitte','ديلويت','deloitte.com'])};
+const variants={'ADCB':['Abu Dhabi Commercial Bank','أبوظبي التجاري'],'Emirates NBD':['Emirates National Bank of Dubai','الإمارات دبي الوطني'],'Bank al Etihad':['Bank al-Etihad','بنك الإتحاد'],'PwC':['PricewaterhouseCoopers','برايس ووترهاوس كوبرز'],'IKEA':['ايكيا','أيكيا'],'Marriott':['ماريوت الدولية'],'OpenSooq':['Open Sooq'],'Property Finder':['بروبرتي فايندر الإمارات']};
 export function roster(industry,market){
  const i=['AE','SA','JO'].indexOf(market);
- return [records,additional].map(set=>{const [key,ar,domain]=set[industry][i];return {key,aliases:[key,ar],domain};});
+ return [records,additional].map(set=>{const [key,ar,domain]=set[industry][i];return {key,aliases:key==='Aqar'?['Aqar Saudi','منصة عقار','تطبيق عقار']:[key,ar,...(variants[key]||[])],domain};});
 }

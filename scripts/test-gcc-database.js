@@ -46,6 +46,19 @@ test('two-period PostgreSQL pipeline, review, export and access boundaries',{ski
    const json=await(await fetch(base+'/export',{headers:auth})).json();assert.equal(json.rows.length,1);assert.ok(!JSON.stringify(json).includes('reviewer'));assert.ok(!json.rows[0].receipt);
    assert.equal((await fetch(base+'/reports',post({kind:'quarterly'}))).status,200);
    const state=await(await fetch(base+'/state?market=AE',{headers:auth})).json();assert.equal(state.stats.reviewed,1);
+   if(process.env.GCC_TEST_BROWSER){
+    const {default:puppeteer}=await import(process.env.GCC_TEST_BROWSER);
+    const browser=await puppeteer.launch({executablePath:process.env.GCC_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+    try{
+     const page=await browser.newPage(),errors=[];page.on('pageerror',err=>errors.push(err.message));
+     await page.setExtraHTTPHeaders(auth);await page.goto(base);await page.waitForSelector('nav button');
+     const tabs=await page.$$eval('nav button',buttons=>buttons.map(b=>b.textContent));assert.equal(tabs.length,14);
+     for(const tab of tabs){await page.click('button[data-val="'+tab+'"]');assert.equal(await page.$eval('#heading',el=>el.textContent),tab);}
+     await page.click('button[data-val="Data Collection"]');
+     await page.select('select[name="industry"]','banking');await page.waitForFunction(()=>document.querySelector('#view')?.textContent.includes('banking-01')&&!document.querySelector('#view')?.textContent.includes('travel-01'));
+     await page.click('button[data-act="answer"]');await page.waitForSelector('#evaluation');assert.deepEqual(errors,[]);
+    }finally{await browser.close();}
+   }
    assert.equal((await fetch(base+'/preview/jordan',{headers:auth})).headers.get('x-robots-tag'),'noindex, nofollow');
   }finally{await new Promise(r=>server.close(r));}
  }finally{await db.close();}

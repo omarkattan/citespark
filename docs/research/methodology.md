@@ -9,7 +9,7 @@ Six diagnostic discovery intents, two per market and one per industry. Each inte
 
 ## Outcomes and denominators
 Primary competition sample: unbranded discovery. Brand list predeclared by sector and country. Domain and entity ownership require editorial verification. Alias suggestions use word boundaries; Arabic diacritics and alef forms are normalized. Human reviewers reject common-word collisions, unrelated entities, subsidiaries outside scope and negative references. Named = explicit reference regardless of sentiment. Recommendation requires affirmative advice or inclusion on an explicitly endorsed shortlist. Quote the exact evidence and enter the actual position among all recommendations, including out-of-roster names. Unordered endorsements have unknown rank. For mixed passages adjudicate the actual buyer-directed conclusion. Share of voice = distinct answer/brand mentions divided by all roster answer/brand mentions, restricted to the same eligible cohort. Brands outside the roster are not in its denominator.
- 
+
 Recommendation probability at five = answers with endorsed rank 1–5 / rank-evaluable reviewed answers including non-recommendations. First-rank frequency and reciprocal rank use the same denominator. Reciprocal rank is zero for no recommendation. Unordered recommendations are excluded only from rank metrics. Repeat variation compares the same intent/engine/language across run indices. Agreement compares matched observed outcomes across engines, preserving model and geographic method. Sample sizes refer to answers and distinct intents. A failure, an unreviewed answer and unavailable citation evidence are distinct from an observed absence.
 
 ## Citation and accuracy evidence
