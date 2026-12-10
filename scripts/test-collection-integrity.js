@@ -6,7 +6,7 @@ import {recoveryConfiguration,loadRecovery,inheritRecovery,recoveryPlan} from '.
 import {citationFacts,citationHost} from '../src/lib/citation-evidence.js';
 import {analyseRun} from '../src/lib/analyze.js';
 import {reviewedEntityNames,JORDAN_BANK_NAMES} from '../src/lib/entity-names.js';
-import {configuredRunScope,runScopeProblem} from '../src/lib/run-scope.js';
+import {configuredRunScope,runScopeProblem,projectForSample} from '../src/lib/run-scope.js';
 import {selectedEntities} from '../src/lib/quick-start-selection.js';
 import {ANSWER_ELIGIBILITY_POLICY} from '../src/lib/answer-eligibility.js';
 import {estimateEngineCosts} from '../src/lib/measurement-cost.js';
@@ -31,7 +31,7 @@ function worker(db,ask){
  let source=readFileSync(new URL('../src/jobs/runCycle.js',import.meta.url),'utf8');
  source=source.slice(source.indexOf('async function pooled'),source.indexOf('/**\n * What actually changed'));
  source=source.replaceAll('export ','').replaceAll("await import('../lib/notify.js')","({notify:async()=>{}})").replaceAll("await import('../lib/teardown.js')","({teardownTopCited:async()=>({torn:0})})");
- const deps={...batch,one,many,query,pool:db,CONCURRENCY:4,MOCK:true,ENGINE_CFG:ENGINES,hasAnthropic:false,enginesFor:p=>p.engines,
+ const deps={projectForSample,...batch,one,many,query,pool:db,CONCURRENCY:4,MOCK:true,ENGINE_CFG:ENGINES,hasAnthropic:false,enginesFor:p=>p.engines,
   lockMeasurements:async()=>async()=>{},assertMeasurementLocation:async()=>{},resolveModel:async(e,c,o)=>o||`${e}-pinned`,
   budgetForCycle:async(o,s)=>({ok:true,engines:s.engines,runs:s.runs,maxCalls:s.questions*s.engines.length*s.runs,entitlements:{advanced:true}}),
   configuredRunScope,runScopeProblem,selectedEntities,estimateEngineCosts,requestCounts,collectionLimit,analyseRun,

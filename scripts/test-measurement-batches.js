@@ -1,5 +1,5 @@
 import {selectedEntities} from '../src/lib/quick-start-selection.js';
-import {configuredRunScope,runScopeProblem} from '../src/lib/run-scope.js';
+import {configuredRunScope,runScopeProblem,projectForSample} from '../src/lib/run-scope.js';
 import { assertMeasurementLocation } from '../src/lib/measurement-location.js';
 import { estimateEngineCosts } from '../src/lib/measurement-cost.js';
 import {test} from 'node:test';
@@ -115,7 +115,7 @@ const collectSource=jobSource.slice(jobSource.indexOf('async function collectPro
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 async function collectionFixture(failSave=false, options={}){
  const events=[],inserts=[];let registered;
- const deps={selectedEntities,configuredRunScope,runScopeProblem,seedChecks:async()=>{},checkState:async()=>{},attemptRecorder:()=>async()=>{},terminalizeChecks:async()=>{},outcomeFor:()=> 'collected',ledgerSummary:async()=>({status:failSave?'partial':'completed',planned:1,usable:failSave?0:1,unresolved:failSave?1:0}),recoveryConfiguration:async(db,project)=>({source:{id:97},project,prompts:[{id:1,text:'Q'}],settings:{engines:['gemini'],models:{gemini:'selected-model'},runs:1,maxTokens:2000,entities:[{id:1,kind:'owned',name:'Acme'}]},entities:[{id:1,kind:'owned',name:'Acme'}]}),pool:{},loadRecovery:async()=>({sourceId:97,replay:0,plan:[{prompt_id:1,engine:'gemini',run_index:0},{prompt_id:2,engine:'gemini',run_index:0}],inheritIds:[99],jobs:[{prompt:{id:1,text:'Q'},engine:'gemini',runIndex:0}],reasons:{missing:1,failed:0,incomplete:0}}),inheritRecovery:async()=>events.push('inherit'),assertMeasurementLocation,estimateEngineCosts,requestCounts,one:async(sql,params)=>{
+ const deps={projectForSample,selectedEntities,configuredRunScope,runScopeProblem,seedChecks:async()=>{},checkState:async()=>{},attemptRecorder:()=>async()=>{},terminalizeChecks:async()=>{},outcomeFor:()=> 'collected',ledgerSummary:async()=>({status:failSave?'partial':'completed',planned:1,usable:failSave?0:1,unresolved:failSave?1:0}),recoveryConfiguration:async(db,project)=>({source:{id:97},project,prompts:[{id:1,text:'Q'}],settings:{engines:['gemini'],models:{gemini:'selected-model'},runs:1,maxTokens:2000,entities:[{id:1,kind:'owned',name:'Acme'}]},entities:[{id:1,kind:'owned',name:'Acme'}]}),pool:{},loadRecovery:async()=>({sourceId:97,replay:0,plan:[{prompt_id:1,engine:'gemini',run_index:0},{prompt_id:2,engine:'gemini',run_index:0}],inheritIds:[99],jobs:[{prompt:{id:1,text:'Q'},engine:'gemini',runIndex:0}],reasons:{missing:1,failed:0,incomplete:0}}),inheritRecovery:async()=>events.push('inherit'),assertMeasurementLocation,estimateEngineCosts,requestCounts,one:async(sql,params)=>{
   if(sql.includes('FROM projects'))return {id:27,org_id:1,market:'GB',brand_name:'Acme',engines:['gemini'],runs_per_cycle:1};
   if(sql.includes('INSERT INTO runs')){inserts.push(params);if(failSave)throw Error('write failed');return {id:1};}
   return null;

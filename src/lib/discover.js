@@ -63,12 +63,26 @@ async function tryFetch(url, headers, timeoutMs = 15000) {
  * addresses sites do not block, and we are already paying for it, so this is
  * cheaper and simpler than adding a separate rendering vendor.
  */
+const renderedPages=new Map();
 async function fetchViaDataForSeo(target, { fullUrl = false } = {}) {
   const login = process.env.DATAFORSEO_LOGIN;
   const password = process.env.DATAFORSEO_PASSWORD;
   if (!login || !password) return null;
   const url = fullUrl ? target : `https://${target}`;
+  const now=Date.now();
+  const key=JSON.stringify([login,url]);
+  for(const [k,v] of renderedPages)if(v.until<=now)renderedPages.delete(k);
+  const cached=renderedPages.get(key);
+  if(cached)return structuredClone(await cached.work);
+  const work=renderPage(url,login,password);
+  if(renderedPages.size>=128)renderedPages.delete(renderedPages.keys().next().value);
+  renderedPages.set(key,{work,until:now+3600000});
+  const page=await work;
+  if(!page?.structured?.body && renderedPages.get(key)?.work===work)renderedPages.delete(key);
+  return structuredClone(page);
+}
 
+async function renderPage(url,login,password) {
   try {
     const res = await fetch('https://api.dataforseo.com/v3/on_page/instant_pages', {
       method: 'POST',
@@ -89,7 +103,7 @@ async function fetchViaDataForSeo(target, { fullUrl = false } = {}) {
     if (!res.ok) return null;
     const json = await res.json();
     const item = json?.tasks?.[0]?.result?.[0]?.items?.[0];
-    if (!item) return null;
+    if (!item || item.status_code>=400 || json.tasks[0].status_code>=40000) return null;
 
     // Structured metadata is enough on its own, and is more reliable than
     // trying to reconstruct HTML we were never given.

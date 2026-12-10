@@ -547,6 +547,7 @@ function dedupeCitations(items) {
  */
 export function isTransient(result) {
   const e = String(result?.error || '');
+  if (result?.providerStatusCode===40205 || /40205|duplicate task limit/i.test(e)) return false;
   if ([40101, 40103, 50000].includes(result?.providerStatusCode)) return true;
   if (!e) return false;
   if (/Invalid Field|not authorized|40100|Unknown engine/i.test(e)) return false;
@@ -619,7 +620,7 @@ function providerTaskFailure(json, task, model) {
   const status = task || json;
   const code = status?.status_code;
   const message = status?.status_message || 'Provider task failed';
-  return {ok:false, text:'', citations:[], fanOut:[], costUsd:Number(json?.cost || 0), model,
+  return {ok:false, text:'', citations:[], fanOut:[], costUsd:Number(json?.cost || task?.cost || 0), model,
     providerStatusCode:code, error:code && code !== 20000 ? `${code}: ${message}` : 'Missing provider task'};
 }
 // The queued GET may repeat the task price. Recognise it once when a result
@@ -669,6 +670,25 @@ function annotationObjects(result) {
   for(const [k,v] of Object.entries(node)){if(k==='annotations'&&Array.isArray(v))out.push(...v);else walk(v);}}
  walk(result);return out;
 }
+// Use one request builder for both dispatch and exact comparisons against archived receipts.
+export function llmRequest(engine,prompt,market,modelName,maxTokens) {
+  const cfg=ENGINES[engine];
+  if(cfg?.kind!=='llm'||!modelName)return null;
+  const payload = {
+    user_prompt: prompt.slice(0, 500),
+    model_name: modelName,
+    max_output_tokens: maxTokens,
+    temperature: 0.3,
+    web_search: true
+  };
+  if (cfg.supportsCountry !== false) payload.web_search_country_iso_code = market;
+  return {url:BASE+'/ai_optimization/'+cfg.path+'/llm_responses/live',body:[payload]};
+}
+function safeToRepeat(json){
+  const task=json?.tasks?.[0];
+  return !(Number(json?.cost)>0 || Number(task?.cost)>0 || task?.status_code===20000 ||
+    [20100,40601,40602,40205].includes(task?.status_code??json?.status_code));
+}
 async function askEngineAttempt({ engine, prompt, market = 'AE', locationName = null, model = null, maxTokens = 2000, attempt = 0, onAttempt, googleReceipt }) {
   const cool = coolUntil.get(engine) || 0;
   if (cool > Date.now()) await sleep(cool - Date.now());
@@ -685,7 +705,7 @@ async function askEngineAttempt({ engine, prompt, market = 'AE', locationName = 
 
   if (cfg.kind === 'serp') {
     const first = await askGoogle({ cfg, prompt, market, locationName, onAttempt, googleReceipt });
-    if (first.queued || !isTransient(first) || attempt >= RETRIES) return first;
+    if (first.queued || first.stopRetry || first.costUsd>0 || !isTransient(first) || attempt >= RETRIES) return first;
     // Google-side failures clear more slowly than an LLM hiccup, so back off
     // further rather than hammering the same second.
     await sleep(backoffFor(engine, attempt));
@@ -697,30 +717,21 @@ async function askEngineAttempt({ engine, prompt, market = 'AE', locationName = 
   // produced zero answers for a full cycle.
   const modelName = await resolveModel(engine, cfg, model);
 
-  const payload = {
-    user_prompt: prompt.slice(0, 500), // API caps prompt length at 500 chars
-    model_name: modelName,             // required, not optional
-    max_output_tokens: maxTokens,
-    temperature: 0.3,
-    web_search: true
-  };
-  if (cfg.supportsCountry !== false) payload.web_search_country_iso_code = market;
-
-  const body = [payload];
+  const {url,body} = llmRequest(engine,prompt,market,modelName,maxTokens);
   const retry = async () => {
     await sleep(backoffFor(engine, attempt));
     return askEngineAttempt({ engine, prompt, market, locationName, model, maxTokens, attempt: attempt + 1, onAttempt });
   };
 
   try {
-    const res = await providerFetch(`${BASE}/ai_optimization/${cfg.path}/llm_responses/live`, body, onAttempt);
+    const res = await providerFetch(url, body, onAttempt);
+    const json = await res.json();
 
     if (!res.ok) {
       const httpFail = { ok: false, text: '', citations: [], fanOut: [], costUsd: 0, model: cfg.label, error: `HTTP ${res.status}` };
-      return isTransient(httpFail) && attempt < RETRIES ? retry() : httpFail;
+      return safeToRepeat(json) && isTransient(httpFail) && attempt < RETRIES ? retry() : httpFail;
     }
 
-    const json = await res.json();
     const taskData = json?.tasks?.[0];
     if (taskData?.status_code !== 20000) {
       const taskFail = providerTaskFailure(json, taskData, cfg.label);
@@ -729,7 +740,7 @@ async function askEngineAttempt({ engine, prompt, market = 'AE', locationName = 
       if (/rate.?limit/i.test(taskFail.error || '')) {
         coolUntil.set(engine, Date.now() + Math.min(3000 * 2 ** attempt, 20000));
       }
-      return isTransient(taskFail) && attempt < RETRIES ? retry() : taskFail;
+      return safeToRepeat(json) && isTransient(taskFail) && attempt < RETRIES ? retry() : taskFail;
     }
 
     const structured = parseStructured(taskData.result);
@@ -759,7 +770,9 @@ async function askEngineAttempt({ engine, prompt, market = 'AE', locationName = 
   } catch (err) {
     if(err.persistence)throw err;
     const failure = { ok: false, text: '', citations: [], fanOut: [], costUsd: 0, model: cfg.label, error: String(err.message || err) };
-    return isTransient(failure) && attempt < RETRIES ? retry() : failure;
+    // A dropped connection after POST leaves the provider charge unknown.
+    // Keep the attempt for explicit recovery instead of resubmitting blindly.
+    return failure;
   }
 }
 
@@ -875,8 +888,8 @@ async function askGoogle({ cfg, prompt, market, locationName = null, onAttempt, 
     let json;
     if(!queued) {
       const res=await providerFetch(base+'/live/advanced',body,onAttempt);
-      if(!res.ok)return {...failure,error:'HTTP '+res.status};
       json=await res.json();
+      if(!res.ok)return {...failure,stopRetry:!safeToRepeat(json),error:'HTTP '+res.status};
       queued=(json?.tasks?.[0]?.status_code??json?.status_code)===40101;
     }
     if(queued) {
@@ -885,7 +898,7 @@ async function askGoogle({ cfg, prompt, market, locationName = null, onAttempt, 
       json=result.json;
     }
     const task=json?.tasks?.[0];
-    if(task?.status_code!==20000)return {...providerTaskFailure(json,task,cfg.label),queued};
+    if(task?.status_code!==20000)return {...providerTaskFailure(json,task,cfg.label),stopRetry:!safeToRepeat(json),queued};
     const items = task.result?.[0]?.items;
     if (!Array.isArray(items) || !items.length) {
       return {ok:false, text:'', citations:[], fanOut:[], costUsd:Number(json?.cost || 0), model:cfg.label, error:'Google search result items were missing'};
@@ -922,7 +935,7 @@ async function askGoogle({ cfg, prompt, market, locationName = null, onAttempt, 
     };
   } catch (err) {
     if(err.persistence)throw err;
-    return {...failure,queued,error:String(err.message||err)};
+    return {...failure,queued,stopRetry:true,error:String(err.message||err)};
   }
 }
 
