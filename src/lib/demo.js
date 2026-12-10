@@ -151,6 +151,7 @@ export function assessDemoEvidence(result) {
   };
 }
 
+const pendingDemos = new Map();
 export async function runDemo({ domain, brandName, question, token, market, ipHash, source }) {
   if (!verifyQuestion(domain, question, token)) {
     return { ok: false, error: 'That question was not one of ours. Scan the site again to get a fresh set.' };
@@ -158,6 +159,20 @@ export async function runDemo({ domain, brandName, question, token, market, ipHa
 
   const model = await resolveModel(DEMO_ENGINE, ENGINES[DEMO_ENGINE], DEMO_MODEL);
   const collectionProfile = JSON.stringify({ engine: DEMO_ENGINE, model, maxTokens: DEMO_MAX_TOKENS, runs: DEMO_RUNS, market: market || 'AE', brandName, version: 1 });
+  const key=JSON.stringify([domain,question,collectionProfile]);
+  const pending=pendingDemos.get(key);
+  if(pending){
+    const result=await pending;
+    await query('INSERT INTO demo_runs (ip_hash, domain, question, cost_usd, source, brand_name) VALUES ($1,$2,$3,0,$4,$5)',
+      [ipHash,domain,question,source||null,brandName||null]);
+    return {...result,cached:true};
+  }
+  const work=collectDemo({domain,brandName,question,market,ipHash,source,model,collectionProfile});
+  pendingDemos.set(key,work);
+  try{return await work;}finally{pendingDemos.delete(key);}
+}
+
+async function collectDemo({domain,brandName,question,market,ipHash,source,model,collectionProfile}){
   // Reuse only the same collection settings. Keep old evidence unchanged.
   const cached = await one(
     `SELECT result, created_at FROM demo_runs

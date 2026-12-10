@@ -6,6 +6,7 @@ import {matchedRecheckScope} from '../lib/faq-recheck.js';
 import { assertMeasurementLocation } from '../lib/measurement-location.js';
 import { estimateEngineCosts } from '../lib/measurement-cost.js';
 import { requestCounts } from '../lib/measurement-coverage.js';
+import { reuseExpansion } from '../lib/measurement-expansion.js';
 import { lockMeasurements, measurementSettings, startMeasurement, finishMeasurement, comparableSettings, inheritMeasurement } from '../lib/measurement-batches.js';
 import { retrySamples, collectionLimit, possibleTruncation } from '../lib/answer-quality.js';
 import 'dotenv/config';
@@ -219,10 +220,20 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
   const recovery = recoverFrom ? await loadRecovery(pool, projectId, recoverFrom, prompts, settings) : null;
   if (recovery && recovery.jobs.filter(j=>!j.savedAnswer).length > budget.maxCalls) throw new Error('The remaining allowance cannot cover this recovery. Nothing was requested.');
 
+  const jobs = recovery ? [...recovery.jobs] : [];
+  for (const prompt of recovery ? [] : prompts) {
+    for (const engine of budget.engines) {
+      for (let i = 0; i < budget.runs; i++) {
+        jobs.push({ prompt, engine, runIndex: i });
+      }
+    }
+  }
+  if (!recovery && jobs.length > budget.maxCalls) jobs.length = budget.maxCalls;
+  const expansion = !MOCK && !force && !only && !recovery
+    ? await reuseExpansion(pool,projectId,cycle,settings,jobs) : null;
   // Missing model history uses a planning allowance, not a price guarantee.
   const FALLBACK = 0.03;
-  const estimate = recovery ? recovery.jobs.filter(j=>!j.savedAnswer&&!j.googleReceipt).reduce((sum, j) => sum + (perCall.get(j.engine) || FALLBACK), 0) : prompts.length * budget.runs *
-    budget.engines.reduce((sum, e) => sum + (perCall.get(e) || FALLBACK), 0);
+  const estimate = jobs.filter(j=>!j.savedAnswer&&!j.googleReceipt).reduce((sum, j) => sum + (perCall.get(j.engine) || FALLBACK), 0);
 
   const capabilities = saved && !MOCK ? await validateRecoveryModels(settings) : [];
   if(previewRecovery&&estimate>CAP&&!force)return {blocked:true,reason:`Recovery estimate $${estimate.toFixed(2)} exceeds the configured $${CAP.toFixed(2)} cap. No checks were requested.`};
@@ -252,18 +263,9 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
     return { runs: 0, spend: 0, recommendations: 0, cycle, blocked: true, reason };
   }
 
-  const jobs = recovery ? [...recovery.jobs] : [];
-  for (const prompt of recovery ? [] : prompts) {
-    for (const engine of budget.engines) {
-      for (let i = 0; i < budget.runs; i++) {
-        jobs.push({ prompt, engine, runIndex: i });
-      }
-    }
-  }
-  if (!recovery && jobs.length > budget.maxCalls) jobs.length = budget.maxCalls;
-
   console.log(
-    `Cycle ${cycle} for ${project.brand_name}: ${prompts.length} prompts x ${budget.engines.length} engines x ${budget.runs} runs = ${jobs.length} calls` +
+    `Cycle ${cycle} for ${project.brand_name}: ${prompts.length} prompts x ${budget.engines.length} engines x ${budget.runs} runs = ${jobs.length} checks` +
+      (expansion ? ` (${expansion.reused} saved answers reused)` : '') +
       (budget.trimmed ? ' (trimmed to the remaining monthly allowance)' : '') +
       (MOCK ? ' (MOCK MODE, no spend)' : '')
   );
@@ -319,6 +321,10 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
   const batch = await startMeasurement(projectId, cycle,
     settings);
   registerBatch(batch);
+  if(expansion)await query('INSERT INTO method_notes(project_id,note,detail) VALUES ($1,$2,$3)',[
+    projectId,`Measurement ${batch.id} expanded the engine list`,
+    `Reused ${expansion.reused} matching answers from measurement ${expansion.sourceId} within one hour. Original capture times and provider IDs are retained. The expanded report scores them again without a second charge.`
+  ]);
   if(recovery)await query('UPDATE measurement_batches SET recovery_of=$2 WHERE id=$1',[batch.id,recovery.sourceId]);
   await query('UPDATE measurement_batches SET collection_plan=$2::jsonb WHERE id=$1',
     [batch.id, JSON.stringify(recovery ? recovery.plan : jobs.map(j=>({prompt_id:j.prompt.id,text:j.prompt.text,source:j.prompt.source,engine:j.engine,run_index:j.runIndex})))]);
@@ -496,6 +502,7 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
    const {notify}=await import('../lib/notify.js');
    void notify({kind:'problem',title:'Measurement finished with gaps',subject:`Cited: measurement ${batch.id} needs recovery`,lead:'Successful answers are saved. Retry only unresolved checks from the measurement archive.',rows:[['Site',project.name],['Measurement',String(batch.id)],['Usable',`${coverage.usable}/${coverage.planned}`],['Unresolved',String(coverage.unresolved)]]});
    const summary={measurementId:batch.id,cycle,runs:done,spend,billable,coverage,partial:true,recommendations:0,reason:'Some checks need recovery. Results are provisional.'};
+   if(expansion)summary.expansion=expansion;
    report({phase:'partial',summary});return summary;
   }
   report({ phase: 'thinking' });
@@ -587,6 +594,7 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
     ...requestCounts(jobs.length, attemptsPerEngine), billable, failed
   });
   summary.measurementId = batch.id;
+  if(expansion){summary.expansion=expansion;summary.skipped=Math.max(0,summary.skipped-expansion.reused);}
   if (recovery) summary.recovery = {sourceId: recovery.sourceId, retained: recovery.inheritIds.length, requested: jobs.length, reasons: recovery.reasons};
   if (!(await comparableSettings(projectId))) { summary.change = null; summary.delta = null; summary.comparisonReason = 'No comparable change available. Daily charts use the latest completed run per day, and settings must match.'; }
   console.log(

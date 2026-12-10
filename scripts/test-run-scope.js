@@ -21,7 +21,7 @@ test('internal account keeps three configured repeats and its spend cap',async()
  const h=billingHarness(),ent=await h.getEntitlements(1),b=await h.budgetForCycle(1,{questions:2,engines:project.engines,runs:3});
  assert.equal(ent.plan.name,'Internal access');assert.equal(ent.plan.monthlyBudgetUsd,250);assert.equal(b.runs,3);assert.equal(b.maxCalls,12);
  const jobsContext=vm.createContext({prompts,budget:b,recovery:null});
- vm.runInContext(worker.slice(worker.indexOf('  const jobs = recovery ?'),worker.indexOf('  console.log(',worker.indexOf('  const jobs = recovery ?')))+'\nthis.jobs=jobs;',jobsContext);
+ vm.runInContext(worker.slice(worker.indexOf('  const jobs = recovery ?'),worker.indexOf('  const expansion = ',worker.indexOf('  const jobs = recovery ?')))+'\nthis.jobs=jobs;',jobsContext);
  assert.equal(jobsContext.jobs.length,12);assert.equal(new Set(jobsContext.jobs.map(j=>`${j.prompt.id}:${j.engine}:${j.runIndex}`)).size,12);
 });
 test('usage-only grants allow scans above both monthly limits and do not confer internal access',async()=>{
