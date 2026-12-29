@@ -1,3 +1,4 @@
+import {isGoogleGoto} from './citation-policy.js';
 import {randomUUID} from 'node:crypto';
 import 'dotenv/config';
 import { googleLocale } from './google-locale.js';
@@ -483,6 +484,7 @@ export function isSourceUrl(url) {
   try {
     const u = new URL(url);
     const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (isGoogleGoto(u.href)) return false;
     if (NOT_A_SOURCE.some((d) => host === d || host.endsWith(`.${d}`))) return false;
     if (NOT_A_PAGE.some((re) => re.test(url))) return false;
     return true;
@@ -528,10 +530,12 @@ function dedupeCitations(items) {
     const domain = domainOf(url);
     if (!domain) continue;
     // Our plumbing, image CDNs and search pages are not sources.
-    if (!isSourceUrl(url)) continue;
+    // Preserve unresolved candidates for resolveAll and citationFacts.
+    // Dropping them here would turn unknown evidence into a false zero.
+    if (!isSourceUrl(url) && !isGoogleGoto(url)) continue;
     if (seen.has(url)) continue;
     seen.add(url);
-    out.push({ url, domain, position: out.length + 1, title: item.title || null, metadata:typeof item==='object'?item:null });
+    out.push({ url, domain, position: out.length + 1, title: item.title || null, ...(isGoogleGoto(url) ? {resolutionStatus:'unresolved',originalUrl:url} : {}), metadata:typeof item==='object'?item:null });
   }
   return out;
 }
@@ -641,7 +645,7 @@ async function providerFetch(url, body, onAttempt, receipt=null) {
  await onAttempt?.({phase:'dispatch',id,request});
  let res,json;
  try {
-  res=await fetch(url,{method,headers:{Authorization:authHeader(),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(150000)});
+  res=await fetch(url,{method,headers:{Authorization:authHeader(),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(url.includes('/serp/google/organic/') ? 270000 : 150000)});
   const text=await res.text();
   try {json=JSON.parse(text);} catch {json={unparsed_body:text.slice(0,100000)};}
  } catch(err) {
@@ -802,7 +806,9 @@ export function recoverGoogleReceipt(engine, attempts) {
     }
 
     const receipt = attempt.request?.receipt;
-    if (!receipt || !googleTaskId.test(receipt.id || '') || url !== base + '/task_get/advanced/' + receipt.id) continue;
+    if (!receipt || !googleTaskId.test(receipt.id || '')) continue;
+    const expected = base + '/task_get/advanced/' + receipt.id;
+    if (url !== expected && url !== expected + '?resolve_goto_urls=true') continue;
     // An expired or terminal task can be replaced during an explicitly
     // requested recovery. Transport errors can reuse the existing ID.
     const code = task?.id === receipt.id ? task.status_code : null;
@@ -824,7 +830,7 @@ async function queuedGoogleResult(base, body, onAttempt, receipt) {
   }
 
   // A later recovery polls this same ID if the queue outlasts this worker.
-  const resultUrl = base + '/task_get/advanced/' + receipt.id;
+  const resultUrl = base + '/task_get/advanced/' + receipt.id + '?resolve_goto_urls=true';
   for (const waitMs of [0, 10000, 20000, 30000, 45000, 60000, 60000, 60000, 60000]) {
     if (waitMs) await sleep(waitMs);
     let response;
@@ -878,6 +884,7 @@ async function askGoogle({ cfg, prompt, market, locationName = null, onAttempt, 
        */
       ...locale,
       device: 'desktop',
+      resolve_goto_urls: true, // inherited by priority-2 task_post on both Google surfaces
       ...(isMode ? {} : { depth: 10, ...(wantAsync ? { load_async_ai_overview: true } : {}) })
     }
   ];

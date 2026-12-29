@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql} from './citation-policy.js';
 import { complete, parseJsonArray } from './anthropic.js';
 import { many, one, query } from '../db/index.js';
 
@@ -307,13 +308,13 @@ export async function personaGap(projectId, personaId) {
 
   const sources = await many(
     `SELECT lower(regexp_replace(c.domain, '^www\\.', '')) AS domain,
-            COUNT(*)::int AS citations,
+            ${sourceCountSql}::int AS citations,
             COUNT(DISTINCT r.prompt_id)::int AS questions,
             (ARRAY_AGG(c.url ORDER BY c.position))[1] AS example_url
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
      JOIN prompts p ON p.id = r.prompt_id
-     WHERE r.project_id = $1 AND r.ok AND r.cycle_date = $2 AND ${where}
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.ok AND r.cycle_date = $2 AND ${where}
        AND lower(regexp_replace(c.domain, '^www\\.', '')) <> '${own}'
      GROUP BY 1 ORDER BY 2 DESC LIMIT 12`,
     args

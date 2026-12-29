@@ -1,3 +1,4 @@
+import {isGoogleGoto,nonGotoSql,sourceCountSql} from '../src/lib/citation-policy.js';
 import 'dotenv/config';
 import { pool, many, query } from '../src/db/index.js';
 import { isWrapper, resolveUrl } from '../src/lib/resolve.js';
@@ -53,9 +54,9 @@ if (id) {
 }
 
 const rows = await many(
-  `SELECT c.domain, COUNT(*)::int AS n, COUNT(DISTINCT c.url)::int AS urls, MAX(r.cycle_date) AS last_seen
+  `SELECT c.domain, ${sourceCountSql}::int AS n, COUNT(DISTINCT c.url)::int AS urls, MAX(r.cycle_date) AS last_seen
    FROM citations c JOIN runs r ON r.id = c.run_id
-   ${id ? 'WHERE r.project_id = $1' : ''}
+   WHERE ${nonGotoSql} ${id ? 'AND r.project_id = $1' : ''}
    GROUP BY c.domain ORDER BY n DESC LIMIT 40`,
   id ? [id] : []
 );
@@ -68,9 +69,9 @@ const rows = await many(
  */
 async function printSources() {
   const current = await many(
-    `SELECT c.domain, COUNT(*)::int AS n, COUNT(DISTINCT c.url)::int AS urls, MAX(r.cycle_date) AS last_seen
+    `SELECT c.domain, ${sourceCountSql}::int AS n, COUNT(DISTINCT c.url)::int AS urls, MAX(r.cycle_date) AS last_seen
      FROM citations c JOIN runs r ON r.id = c.run_id
-     ${id ? 'WHERE r.project_id = $1' : ''}
+     WHERE ${nonGotoSql} ${id ? 'AND r.project_id = $1' : ''}
      GROUP BY c.domain ORDER BY n DESC LIMIT 40`,
     id ? [id] : []
   );
@@ -113,7 +114,7 @@ if (clean) {
     `SELECT c.id, c.url FROM citations c ${id ? 'JOIN runs r ON r.id = c.run_id WHERE r.project_id = $1' : ''}`,
     id ? [id] : []
   );
-  const remove = junk.filter((c) => !isSourceUrl(c.url)).map((c) => c.id);
+  const remove = junk.filter((c) => !isGoogleGoto(c.url) && !isSourceUrl(c.url)).map((c) => c.id);
 
   if (!remove.length) {
     console.log('Nothing stored that is not a source.\n');
@@ -131,7 +132,7 @@ if (clean) {
     `SELECT c.url FROM citations c ${id ? 'JOIN runs r ON r.id = c.run_id WHERE r.project_id = $1' : ''}`,
     id ? [id] : []
   );
-  const bad = junk.filter((c) => !isSourceUrl(c.url)).length;
+  const bad = junk.filter((c) => !isGoogleGoto(c.url) && !isSourceUrl(c.url)).length;
   if (bad) {
     console.log(`${bad} stored citations are not sources at all: our own API, image CDNs, search pages.`);
     console.log('Remove them:  npm run sources -- --clean\n');

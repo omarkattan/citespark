@@ -1,10 +1,11 @@
+import {isGoogleGoto} from './citation-policy.js';
 import {isWrapper} from './citation-wrapper.js';
 import {introductionOnly} from './answer-eligibility.js';
 /** URL destinations, never strings inside a path or query, establish ownership. */
 export function citationHost(value) {
  try {const u=new URL(value);return /^https?:$/.test(u.protocol)?u.hostname.toLowerCase().replace(/^www\./,''):null;}catch{return null;}
 }
-export const opaqueCitation = isWrapper;
+export const opaqueCitation = value => isGoogleGoto(value) || isWrapper(value);
 export function citationFacts(rows, ownedDomain) {
  const root=String(ownedDomain||'').toLowerCase().replace(/^www\./,'');
  const hosts=new Map(),engines=new Map(),owned=new Set();

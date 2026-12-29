@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql} from './citation-policy.js';
 import { reviewedReportPriorities } from './report-decisions.js';
 import { reportReview } from './report-review.js';
 import { comparableSettings } from './measurement-batches.js';
@@ -87,13 +88,13 @@ async function sourceGaps(projectId) {
     `SELECT lower(regexp_replace(c.domain, '^www\\.', '')) AS domain,
             COUNT(DISTINCT r.cycle_date)::int AS cycles,
             COUNT(DISTINCT r.prompt_id)::int AS questions,
-            COUNT(*)::int AS citations,
+            ${sourceCountSql}::int AS citations,
             (ARRAY_AGG(c.url ORDER BY c.position))[1] AS example_url
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.ok
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.ok
      GROUP BY 1
-     ORDER BY COUNT(DISTINCT r.cycle_date) DESC, COUNT(*) DESC
+     ORDER BY COUNT(DISTINCT r.cycle_date) DESC, ${sourceCountSql} DESC
      LIMIT 40`,
     [projectId]
   );
@@ -127,7 +128,7 @@ async function citedPagePatterns(projectId) {
      FROM page_teardowns t
      JOIN citations c ON lower(c.url) = lower(t.url)
      JOIN reporting_runs r ON r.id = c.run_id AND r.project_id = $1
-     WHERE t.result IS NOT NULL
+     WHERE ${nonGotoSql} AND t.result IS NOT NULL
      ORDER BY t.url, t.created_at DESC`,
     [projectId]
   );
@@ -139,7 +140,7 @@ async function citedPagePatterns(projectId) {
     await one(
       `SELECT COUNT(DISTINCT c.url)::int AS n
        FROM citations c JOIN reporting_runs r ON r.id = c.run_id
-       WHERE r.project_id = $1 AND c.url IS NOT NULL`,
+       WHERE ${nonGotoSql} AND r.project_id = $1 AND c.url IS NOT NULL`,
       [projectId]
     )
   )?.n || 0;

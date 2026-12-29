@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql} from './citation-policy.js';
 import { comparableSettings } from './measurement-batches.js';
 import { many, query } from '../db/index.js';
 import { classifySource } from './teardown.js';
@@ -104,10 +105,10 @@ export async function buildRecommendations(projectId, {refreshActionPlans=false,
 
   // Which domains took the citation, per question, so the advice can name them.
   const perPrompt = await many(
-    `SELECT r.prompt_id, c.domain, MIN(c.url) AS url, COUNT(*)::int AS n
+    `SELECT r.prompt_id, c.domain, MIN(c.url) AS url, ${sourceCountSql}::int AS n
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2
      GROUP BY r.prompt_id, c.domain
      ORDER BY n DESC`,
     [projectId, cycle]
@@ -131,13 +132,13 @@ export async function buildRecommendations(projectId, {refreshActionPlans=false,
   const sourceRows = (await many(
     `WITH per_prompt AS (
        SELECT c.domain, r.prompt_id, p.text AS question,
-              COUNT(*)::int AS hits,
+              ${sourceCountSql}::int AS hits,
               MIN(c.position)::int AS best_position,
               (ARRAY_AGG(c.url ORDER BY c.position))[1] AS url
        FROM citations c
        JOIN reporting_runs r ON r.id = c.run_id
        JOIN prompts p ON p.id = r.prompt_id
-       WHERE r.project_id = $1 AND r.cycle_date = $2
+       WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2
        GROUP BY c.domain, r.prompt_id, p.text
      )
      SELECT domain,
@@ -156,10 +157,10 @@ export async function buildRecommendations(projectId, {refreshActionPlans=false,
   )).filter((s) => !isWrapper(`https://${s.domain}/`));
 
   const ownCited = await many(
-    `SELECT r.prompt_id, COUNT(*)::int AS n
+    `SELECT r.prompt_id, ${sourceCountSql}::int AS n
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2 AND c.domain = $3
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2 AND c.domain = $3
      GROUP BY r.prompt_id`,
     [projectId, cycle, project.domain.replace(/^www\./, '')]
   );
@@ -198,10 +199,10 @@ export async function buildRecommendations(projectId, {refreshActionPlans=false,
   // Which domains took the citation, per question. Rule 2 needs this to say
   // who got the click, and its absence was throwing the whole engine.
   const citationRows = await many(
-    `SELECT r.prompt_id, c.domain, MIN(c.url) AS url, MIN(c.position)::int AS position, COUNT(*)::int AS n
+    `SELECT r.prompt_id, c.domain, MIN(c.url) AS url, MIN(c.position)::int AS position, ${sourceCountSql}::int AS n
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2 AND r.ok
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2 AND r.ok
      GROUP BY r.prompt_id, c.domain
      ORDER BY MIN(c.position)`,
     [projectId, cycle]

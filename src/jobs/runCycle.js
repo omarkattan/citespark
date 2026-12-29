@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql,withResolution} from '../lib/citation-policy.js';
 import {seedChecks,checkState,attemptRecorder,terminalizeChecks,ledgerSummary,outcomeFor} from '../lib/measurement-ledger.js';
 import {projectForSample, configuredRunScope, runScopeProblem} from '../lib/run-scope.js';
 import {selectedEntities} from '../lib/quick-start-selection.js';
@@ -466,13 +467,7 @@ async function collectProject(projectId, { cycleDate, onProgress, only = null, f
     let cites = answer.citations || [];
     if (cites.some((c) => isWrapper(c.url))) {
       const resolved = await resolveAll(cites.map((c) => c.url));
-      cites = cites.map((c) => {
-        const r = resolved.get(c.url);
-        // A link we could not follow keeps the honest wrapper. Guessing a
-        // publisher would be worse than admitting we do not know.
-        if (!r?.resolved) return {...c,originalUrl:c.url,resolutionStatus:'unresolved',metadata:{...c.metadata,resolutionReason:r?.reason||'No verified destination'}};
-        return { ...c, originalUrl:c.url,resolutionStatus:'resolved',url: r.url, domain: domainOf(r.url) || c.domain, via: c.domain };
-      });
+      cites = cites.map(c => withResolution(c, resolved.get(c.url), isWrapper(c.url), domainOf));
     }
 
     for (const c of cites) {
@@ -633,9 +628,9 @@ async function summarise(projectId, cycle, { runs, spend, recs, trimmed, estimat
   const before = (await rate(prev?.d)).rate;
 
   const topSources = await many(
-    `SELECT c.domain, COUNT(*)::int AS n
+    `SELECT c.domain, ${sourceCountSql}::int AS n
      FROM citations c JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2
      GROUP BY c.domain ORDER BY n DESC LIMIT 3`,
     [projectId, cycle]
   );

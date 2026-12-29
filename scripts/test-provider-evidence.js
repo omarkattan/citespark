@@ -62,7 +62,8 @@ test('Google Live 40101 moves the same localized question to its own priority qu
   });
   const answer=await askEngine({engine,prompt:'ما هي أفضل خيارات إدارة الثروات؟',market:'AE',onAttempt:e=>events.push(e)});
   fetch.mock.restore();
-  assert.deepEqual(requests.map(r=>[r.method,r.url]),[['POST',api+'/live/advanced'],['POST',api+'/task_post'],['GET',api+'/task_get/advanced/queue-1'],['GET',api+'/task_get/advanced/queue-1']]);
+  assert.deepEqual(requests.map(r=>[r.method,r.url]),[['POST',api+'/live/advanced'],['POST',api+'/task_post'],['GET',api+'/task_get/advanced/queue-1?resolve_goto_urls=true'],['GET',api+'/task_get/advanced/queue-1?resolve_goto_urls=true']]);
+  assert.equal(requests[0].body[0].resolve_goto_urls,true);
   assert.deepEqual(requests[1].body,[{...requests[0].body[0],priority:2}]);
   assert.equal(requests[0].body[0].language_code,'ar');assert.equal(requests[0].body[0].location_name,'United Arab Emirates');
   assert.equal(requests[1].body[0].load_async_ai_overview,engine==='ai_overview'?true:undefined);

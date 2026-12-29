@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql} from './lib/citation-policy.js';
 import {mountResearch} from './research/routes.js';
 import {reviewedEntityNames} from './lib/entity-names.js';
 import {measurementRows,measurementStatus,projectMeasurementState} from './lib/measurement-state.js';
@@ -495,13 +496,13 @@ app.get('/api/projects/:id/prompts', requireAuth, wrap(async (req, res) => {
             (SELECT id FROM prompts newer WHERE newer.revises_prompt_id = p.id ORDER BY id DESC LIMIT 1) AS replaced_by,
             p.persona_id, pe.name AS persona, pe.descriptor AS persona_descriptor,
             r.id AS run_id, r.engine, r.run_index, r.ok, r.error, r.no_overview,
-            (r.citation_evidence->>'citationCollection'='recorded' AND NOT EXISTS(SELECT 1 FROM citations unresolved WHERE unresolved.run_id=r.id AND unresolved.resolution_status='unresolved')) AS citation_available, m.mentioned, m.ordinal, m.snippet,
+            (r.citation_evidence->>'citationCollection'='recorded' AND NOT EXISTS(SELECT 1 FROM citations c WHERE c.run_id=r.id AND (c.resolution_status='unresolved' OR NOT ${nonGotoSql}))) AS citation_available, m.mentioned, m.ordinal, m.snippet,
             -- Being linked as a source is a different outcome from being named
             -- in the text, and the more valuable one. Reporting only the second
             -- made a citation with no mention read as no visibility at all.
             EXISTS (
               SELECT 1 FROM citations c
-              WHERE c.run_id = r.id
+              WHERE ${nonGotoSql} AND c.run_id = r.id
                 AND lower(regexp_replace(c.domain, '^www\.', '')) = lower(regexp_replace($3, '^www\.', ''))
             ) AS cited
      FROM prompts p
@@ -517,9 +518,9 @@ app.get('/api/projects/:id/prompts', requireAuth, wrap(async (req, res) => {
   );
 
   const citations = await many(
-    `SELECT r.prompt_id, c.domain, COUNT(*)::int AS n
+    `SELECT r.prompt_id, c.domain, ${sourceCountSql}::int AS n
      FROM citations c JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2
      GROUP BY r.prompt_id, c.domain ORDER BY n DESC`,
     [project.id, cycle]
   );
@@ -1042,9 +1043,9 @@ app.get('/api/projects/:id/sources', requireAuth, wrap(async (req, res) => {
   const cycleRow = await one('SELECT MAX(cycle_date) AS d FROM reporting_runs WHERE project_id = $1', [project.id]);
   if (!cycleRow?.d) return res.json([]);
   const rows = await many(
-    `SELECT c.domain, COUNT(*)::int AS citations, COUNT(DISTINCT r.prompt_id)::int AS prompts
+    `SELECT c.domain, ${sourceCountSql}::int AS citations, COUNT(DISTINCT r.prompt_id)::int AS prompts
      FROM citations c JOIN reporting_runs r ON r.id = c.run_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2
      GROUP BY c.domain ORDER BY citations DESC LIMIT 20`,
     [project.id, cycleRow.d]
   );
@@ -2368,7 +2369,7 @@ app.get('/api/prompts/:promptId/brief', requireAuth, wrap(async (req, res) => {
       [prompt.id, cycle, owned.id]
     );
     const cites = rows.length
-      ? await many('SELECT run_id, domain, url FROM citations WHERE run_id = ANY($1) ORDER BY id', [rows.map((r) => r.id)])
+      ? await many(`SELECT run_id, domain, url FROM citations c WHERE ${nonGotoSql} AND run_id = ANY($1) ORDER BY id`, [rows.map((r) => r.id)])
       : [];
     const byRun = new Map();
     for (const c of cites) {

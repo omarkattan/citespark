@@ -1,3 +1,4 @@
+import {nonGotoSql} from './citation-policy.js';
 import {reviewedEntityNames} from './entity-names.js';
 import {citationHost,opaqueCitation} from './citation-evidence.js';
 import {collectionAsset} from './collection-display.js';
@@ -121,7 +122,7 @@ export async function reviewSample(db, projectId) {
   const b=(await db.query(`SELECT id,cycle_date FROM published_measurements WHERE project_id=$1 ORDER BY cycle_date DESC LIMIT 1`,[projectId])).rows[0];
   if (!b) return {measurement:null,rows:[],limited:false};
   const rows=(await db.query(`SELECT r.id,r.engine,r.response_text,p.text AS question,
-    COALESCE((SELECT jsonb_agg(jsonb_build_object('domain',c.domain,'url',c.url)) FROM citations c WHERE c.run_id=r.id),'[]') AS citations
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('domain',c.domain,'url',c.url)) FROM citations c WHERE ${nonGotoSql} AND c.run_id=r.id),'[]') AS citations
     FROM measurement_answers a JOIN runs r ON r.id=a.run_id JOIN prompts p ON p.id=r.prompt_id
     WHERE a.measurement_id=$1 AND r.project_id=$2 AND r.ok AND length(trim(r.response_text))>0
     AND EXISTS(SELECT 1 FROM mentions m JOIN entities e ON e.id=m.entity_id WHERE m.run_id=r.id AND e.project_id=$2 AND e.kind='owned')

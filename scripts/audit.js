@@ -1,3 +1,4 @@
+import {nonGotoSql} from '../src/lib/citation-policy.js';
 import 'dotenv/config';
 import { pool, many, one } from '../src/db/index.js';
 
@@ -63,7 +64,7 @@ const byEngine = await many(
           COUNT(DISTINCT r.model)                                         AS models,
           MAX(r.model)                                                    AS example_model
    FROM runs r
-   LEFT JOIN (SELECT DISTINCT run_id FROM citations) c ON c.run_id = r.id
+   LEFT JOIN (SELECT DISTINCT run_id FROM citations c WHERE ${nonGotoSql}) c ON c.run_id = r.id
    WHERE r.project_id = $1 AND r.ok
    GROUP BY r.engine ORDER BY r.engine`,
   [id]

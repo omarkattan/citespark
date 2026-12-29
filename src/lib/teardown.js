@@ -1,3 +1,4 @@
+import {nonGotoSql,sourceCountSql} from './citation-policy.js';
 import { fetchPage } from './discover.js';
 import { complete } from './anthropic.js';
 import { one, many, query } from '../db/index.js';
@@ -401,15 +402,15 @@ export async function teardownTopCited(projectId, { limit = 5, cycle = null } = 
   const pages = await many(
     `SELECT c.url,
             lower(regexp_replace(c.domain, '^www\\.', '')) AS domain,
-            COUNT(*)::int AS citations,
+            ${sourceCountSql}::int AS citations,
             (ARRAY_AGG(p.text ORDER BY c.position))[1] AS question
      FROM citations c
      JOIN reporting_runs r ON r.id = c.run_id
      JOIN prompts p ON p.id = r.prompt_id
-     WHERE r.project_id = $1 AND r.cycle_date = $2 AND c.url IS NOT NULL
+     WHERE ${nonGotoSql} AND r.project_id = $1 AND r.cycle_date = $2 AND c.url IS NOT NULL
        AND lower(regexp_replace(c.domain, '^www\\.', '')) <> $3
      GROUP BY 1, 2
-     ORDER BY COUNT(*) DESC
+     ORDER BY ${sourceCountSql} DESC
      LIMIT $4`,
     [projectId, day, own, limit]
   );

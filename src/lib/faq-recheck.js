@@ -1,3 +1,4 @@
+import {nonGotoSql} from './citation-policy.js';
 import {many,one} from '../db/index.js';
 import {measurementSettings} from './measurement-batches.js';
 import {resolveModel,ENGINES,ENGINE_IDS} from './dataforseo.js';
@@ -18,7 +19,7 @@ export function comparableSamples(before,after,settingsSame) {
 }
 async function samples(projectId,promptId,measurementId,newOnly=false){return many(`SELECT r.id,r.engine,r.model,r.ok,r.response_text,r.no_overview,
  (SELECT BOOL_OR(m.mentioned) FROM mentions m JOIN entities e ON e.id=m.entity_id WHERE m.run_id=r.id AND e.project_id=$1 AND e.kind='owned') AS named,
- ARRAY(SELECT c.domain FROM citations c WHERE c.run_id=r.id) AS domains
+ ARRAY(SELECT c.domain FROM citations c WHERE ${nonGotoSql} AND c.run_id=r.id) AS domains
  FROM measurement_answers a JOIN runs r ON r.id=a.run_id
  WHERE a.measurement_id=$3 AND r.project_id=$1 AND r.prompt_id=$2 AND (NOT $4 OR r.measurement_id=$3)`,[projectId,promptId,measurementId,newOnly]);}
 export async function matchedRecheckScope(project,draft,newId=null,{settings}={}) {
