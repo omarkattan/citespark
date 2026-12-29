@@ -45,7 +45,25 @@ function run(file,extra={},args=[]){
  let previous=null,existing=false;
  if(!result.ok&&file!=='test-google-goto.js'&&file!=='test-google-citation-sql.js'&&file!=='smoke-cycle.js'){
   previous=execute(file,clean,extra,args);
-  existing=!previous.ok&&JSON.stringify(previous)===JSON.stringify(result);
+  // A repaired case must not turn a separate, unchanged failure into a new one.
+  // Match every remaining failure by its TAP name and diagnostics, with multiplicity.
+  const groups=xs=>{
+    const list=[];
+    for(const item of xs){
+      if(!list.length||!/^((failureType|code|error):|[A-Za-z]*Error:)/.test(item))list.push([]);
+      list.at(-1).push(item);
+    }
+    return list.map(x=>JSON.stringify(x));
+  };
+  const old=groups(previous.errors),current=groups(result.errors);
+  const improved=result.failed>0 && result.failed<previous.failed &&
+    result.passed-previous.passed===previous.failed-result.failed &&
+    result.skipped===previous.skipped && result.cancelled===previous.cancelled &&
+    current.length===result.failed && current.every(x=>{
+      const i=old.indexOf(x);if(i<0)return false;
+      old.splice(i,1);return true;
+    });
+  existing=!previous.ok&&(JSON.stringify(previous)===JSON.stringify(result)||improved);
  }
  results.push({file,...result,existing,previous});
  if(!result.ok)console.log('CHECK_'+(existing?'BASE':'NEW')+' '+file+' '+JSON.stringify(result).slice(0,460)+(previous&&!existing?' original='+JSON.stringify(previous).slice(0,260):''));
