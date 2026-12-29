@@ -1,3 +1,5 @@
+import {selectedEntities} from '../src/lib/quick-start-selection.js';
+import {nonGotoSql} from '../src/lib/citation-policy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -20,10 +22,10 @@ const budgetForCycle=async()=>({ok:true,maxCalls:99,estimateUsd:.09});
 const configs={chatgpt:{kind:'llm',model:'gpt-test'}},resolveModel=async(_eng,_cfg,override)=>override||'gpt-test';
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/export /g,'');
 const helpers=vm.runInNewContext(`(()=>{${strip(read('../src/lib/measurement-batches.js'))};return {startMeasurement,inheritMeasurement,finishMeasurement};})()`,{one,query,ANSWER_ELIGIBILITY_POLICY,console});
-const scope=vm.runInNewContext(`(()=>{${strip(read('../src/lib/faq-recheck.js'))};return matchedRecheckScope;})()`,{one,many,measurementSettings,resolveModel,ENGINES:configs,ENGINE_IDS:['chatgpt'],budgetForCycle,introductionOnly,process});
+const scope=vm.runInNewContext(`(()=>{${strip(read('../src/lib/faq-recheck.js'))};return matchedRecheckScope;})()`,{nonGotoSql,one,many,measurementSettings,resolveModel,ENGINES:configs,ENGINE_IDS:['chatgpt'],budgetForCycle,introductionOnly,process});
 let calls=0,billed=0,failAt=0,providerModel='gpt-test',locked=false;
 const cycleSource=read('../src/jobs/runCycle.js');
-const reask=vm.runInNewContext(`(()=>{${cycleSource.slice(cycleSource.indexOf('async function collectRetry')).replace(/export /g,'')};return reaskPrompt;})()`,{...helpers,one,many,query,measurementSettings,matchedRecheckScope:scope,
+const reask=vm.runInNewContext(`(()=>{${cycleSource.slice(cycleSource.indexOf('async function collectRetry')).replace(/export /g,'')};return reaskPrompt;})()`,{...helpers,selectedEntities,one,many,query,measurementSettings,matchedRecheckScope:scope,
  lockMeasurements:async()=>{if(locked)throw Error('Already running');locked=true;return async()=>{locked=false;};},
  enginesFor:p=>p.engines,ENGINE_CFG:configs,resolveModel,process,assertMeasurementLocation:async()=>{},budgetForCycle,retrySamples,collectionLimit,possibleTruncation,
  askEngine:async()=>{calls++;return {ok:calls!==failAt,model:providerModel,text:'Example offers a labelled serum. Read the website for details.',citations:[{url:'https://example.org/p',domain:'example.org',position:1}],costUsd:.01,error:calls===failAt?'Provider unavailable':null};},

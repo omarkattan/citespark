@@ -1,3 +1,4 @@
+import {projectForSample} from '../src/lib/run-scope.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -64,7 +65,7 @@ test('worker and retry reject before a measurement is created or any provider ru
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  for(const name of ['collectProject','collectRetry']){
   const start=jobs.indexOf(`async function ${name}(`);const end=jobs.indexOf('\n}',start)+2;const source=jobs.slice(start,end);let calls=0;
-  const deps={selectedEntities,one:async sql=>sql.includes('JOIN projects')?{id:1,project_id:37}:project,many:async()=>[],enginesFor:p=>p.engines,assertMeasurementLocation,startMeasurement:async()=>{calls++;},askEngine:async()=>{calls++;}};
+  const deps={projectForSample,selectedEntities,one:async sql=>sql.includes('JOIN projects')?{id:1,project_id:37}:project,many:async()=>[],enginesFor:p=>p.engines,assertMeasurementLocation,startMeasurement:async()=>{calls++;},askEngine:async()=>{calls++;}};
   const execute=new AsyncFunction(...Object.keys(deps),`${source}; return ${name}(37,{},()=>{});`);
   await assert.rejects(execute(...Object.values(deps)),/not configured/);assert.equal(calls,0);
  }

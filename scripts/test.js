@@ -3554,7 +3554,16 @@ await test('the city reaches the Google call and nothing else', async () => {
 
   // The LLM endpoints take a country code at most, and two of them reject
   // even that. Sending a city there would fail the whole engine.
-  const llm = df.slice(df.indexOf('const modelName = await resolveModel'), df.indexOf('const body = [payload]'));
+  const begin = df.indexOf('const modelName = await resolveModel');
+  const end = df.indexOf('const retry = async', begin);
+  assert.ok(begin>=0 && end>begin);
+  const llm = df.slice(begin,end);
+  const {llmRequest} = await import('../src/lib/dataforseo.js');
+  for(const [key,cfg] of Object.entries(ENGINES)) if(cfg.kind==='llm') {
+    const payload = llmRequest(key,'Question','AE','fixture',1000).body[0];
+    for(const field of ['resolve_goto_urls','locationName','location_name','location_code'])
+      assert.equal(Object.hasOwn(payload,field),false,key+' should not receive '+field);
+  }
   assert.ok(!/locationName/.test(llm), 'the LLM payload must never carry a city');
 });
 
