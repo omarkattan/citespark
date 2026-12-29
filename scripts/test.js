@@ -4816,7 +4816,7 @@ await test('cited pages are read automatically, not only on request', async () =
   const job = readFileSync(new URL('../src/jobs/runCycle.js', import.meta.url), 'utf8');
 
   assert.ok(/export async function teardownTopCited/.test(td), 'there must be an automatic pass');
-  assert.ok(/ORDER BY COUNT\(\*\) DESC/.test(td), 'over the most cited pages');
+  assert.ok(td.includes('ORDER BY ${sourceCountSql} DESC') && td.includes('WHERE ${nonGotoSql} AND'), 'rank distinct source destinations after excluding Google redirects');
   assert.ok(/<> \$3/.test(td), 'excluding our own, since the question is what others do');
 
   // The measurement is already stored by this point; a failed fetch must not

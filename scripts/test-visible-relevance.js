@@ -1,3 +1,4 @@
+import {sourceCountSql,nonGotoSql} from '../src/lib/citation-policy.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -54,7 +55,7 @@ test('completion panel uses the measured denominator, not attempted or billed ca
 test('summary counts the same successful matched rows used by visibility',async()=>{
  const job=readFileSync(new URL('../src/jobs/runCycle.js',import.meta.url),'utf8');
  const a=job.indexOf('async function summarise('),b=job.indexOf('// Allow:',a);
- const h=vm.createContext({one:async(sql)=>{
+ const h=vm.createContext({nonGotoSql,sourceCountSql,one:async(sql)=>{
   if(sql.includes('SELECT MAX'))return {d:null};
   if(sql.includes('AS answers')){assert.match(sql,/AND cr.ok/);assert.match(sql,/JOIN mentions/);return {answers:119,r:0};}
   if(sql.includes('COUNT(*)::int AS n'))return {n:35};

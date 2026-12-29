@@ -44,6 +44,9 @@ Server.prototype.emit=function(event,...args){
   if(req.url!=='/healthz'&&(provided.length!==required.length||!timingSafeEqual(provided,required))){
    res.writeHead(401,{'WWW-Authenticate':'Basic realm="Staging"'});res.end('Staging access required');return true;
   }
+  if(req.url==='/staging-checks.json'){
+   res.setHeader('Content-Type','application/json');res.end(readFileSync('.stage-results.json'));return true;
+  }
   delete req.headers.authorization;
  }
  return emit.call(this,event,...args);
